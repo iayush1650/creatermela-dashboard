@@ -1,0 +1,34 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Creator {
+  id            String   @id @default(uuid())
+  name          String
+  niche         String
+  followerCount Int
+  deals         Deal[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Deal {
+  id         String   @id @default(uuid())
+  brandName  String
+  dealValue  Float
+  status     String   @default("Pending") // Pending, Confirmed, Paid
+  creatorId  String
+  creator    Creator  @relation(fields: [creatorId], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
