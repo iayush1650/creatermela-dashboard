@@ -53,7 +53,7 @@ export default function Dashboard() {
 
   const fetchData = async () => {
     try {
-      const creatorsRes = await fetch('/api/creators');
+      const creatorsRes = await fetch('/api/creators', { cache: 'no-store' });
       const creatorsData = await creatorsRes.json();
       if (Array.isArray(creatorsData)) setCreators(creatorsData);
 
@@ -61,7 +61,7 @@ export default function Dashboard() {
       if (statusFilter) dealsUrl += `status=${statusFilter}&`;
       if (creatorFilter) dealsUrl += `creatorId=${creatorFilter}`;
       
-      const dealsRes = await fetch(dealsUrl);
+      const dealsRes = await fetch(dealsUrl, { cache: 'no-store' });
       const dealsData = await dealsRes.json();
       if (Array.isArray(dealsData)) setDeals(dealsData);
     } catch (err) {
