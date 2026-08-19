@@ -584,6 +584,8 @@ textarea.form-input {
   padding: 1rem 0;
   overflow-y: auto;
   flex: 1;
+  align-content: start;
+  align-items: start;
 }
 
 .creator-profile-card {
