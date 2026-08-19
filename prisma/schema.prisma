@@ -27,6 +27,7 @@ model Deal {
   brandName  String
   dealValue  Float
   status     String   @default("Pending") // Pending, Confirmed, Paid
+  notes      String?
   creatorId  String
   creator    Creator  @relation(fields: [creatorId], references: [id])
   createdAt  DateTime @default(now())

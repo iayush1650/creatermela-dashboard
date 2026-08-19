@@ -104,6 +104,7 @@ export default function Dashboard() {
           brandName: formData.brandName,
           dealValue: Number(formData.dealValue),
           status: formData.status,
+          notes: formData.notes,
           creatorId
         })
       });
@@ -134,6 +135,14 @@ export default function Dashboard() {
     const d = new Date(dateStr);
     return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   };
+
+  const nicheCounts: Record<string, number> = {};
+  creators.forEach(c => {
+    nicheCounts[c.niche] = (nicheCounts[c.niche] || 0) + 1;
+  });
+  const topNiche = Object.keys(nicheCounts).length > 0 
+    ? Object.keys(nicheCounts).reduce((a, b) => nicheCounts[a] > nicheCounts[b] ? a : b)
+    : 'None';
 
   const filteredDeals = deals.filter(deal => {
     const searchLower = searchQuery.toLowerCase();
@@ -379,13 +388,30 @@ export default function Dashboard() {
                     </span>
                   </div>
                   {deals.filter(d => d.status === status).map(deal => (
-                    <div key={deal.id} className="kanban-card" style={{borderLeftColor: status === 'Paid' ? '#10b981' : status === 'Confirmed' ? '#3b82f6' : '#f59e0b'}}>
+                    <div key={deal.id} className="kanban-card" style={{borderLeftColor: status === 'Paid' ? '#10b981' : status === 'Confirmed' ? '#3b82f6' : '#f59e0b', position: 'relative'}}>
                       <h4>{deal.brandName}</h4>
                       <p className="brand">
                         <span style={{background: getAvatarColor(deal.creator?.name || ''), width: '16px', height: '16px', borderRadius: '50%', display: 'inline-block'}}></span>
                         {deal.creator?.name || creators.find(c=>c.id===deal.creatorId)?.name || 'Unknown'}
                       </p>
-                      <div className="deal-val">{formatINR(deal.dealValue)}</div>
+                      <div className="deal-val" style={{marginBottom: '0.5rem'}}>{formatINR(deal.dealValue)}</div>
+                      <select 
+                        style={{width: '100%', padding: '0.2rem', fontSize: '0.8rem', borderRadius: '4px', border: '1px solid #e5e7eb'}}
+                        value={deal.status}
+                        onChange={async (e) => {
+                          const newStatus = e.target.value;
+                          await fetch('/api/deals', {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ id: deal.id, status: newStatus })
+                          });
+                          fetchData();
+                        }}
+                      >
+                        <option value="Pending">Pending</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Paid">Paid</option>
+                      </select>
                     </div>
                   ))}
                 </div>
@@ -409,7 +435,7 @@ export default function Dashboard() {
               </div>
               <div className="stat-card">
                 <span className="stat-title">Top Niche</span>
-                <span className="stat-value">Fashion</span>
+                <span className="stat-value">{topNiche}</span>
               </div>
             </div>
             <div className="analytics-grid">

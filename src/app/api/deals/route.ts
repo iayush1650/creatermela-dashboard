@@ -30,7 +30,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { brandName, dealValue, status, creatorId } = body;
+    const { brandName, dealValue, status, creatorId, notes } = body;
     
     if (!brandName || typeof dealValue !== 'number' || !creatorId) {
       return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
@@ -41,6 +41,7 @@ export async function POST(request: Request) {
         brandName,
         dealValue,
         status: status || 'Pending',
+        notes,
         creatorId,
       },
     });
@@ -48,5 +49,25 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('Error creating deal:', error);
     return NextResponse.json({ error: 'Failed to create deal' }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    const body = await request.json();
+    const { id, status } = body;
+    
+    if (!id || !status) {
+      return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
+    }
+
+    const deal = await prisma.deal.update({
+      where: { id },
+      data: { status },
+    });
+    return NextResponse.json(deal, { status: 200 });
+  } catch (error) {
+    console.error('Error updating deal:', error);
+    return NextResponse.json({ error: 'Failed to update deal' }, { status: 500 });
   }
 }
